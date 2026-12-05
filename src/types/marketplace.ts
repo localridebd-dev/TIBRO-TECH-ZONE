@@ -1,4 +1,4 @@
-export type AppCategory =
+export type DefaultAppCategory =
   | 'Social Media'
   | 'Entertainment'
   | 'Photography'
@@ -7,6 +7,8 @@ export type AppCategory =
   | 'Productivity'
   | 'Tools'
   | 'Education';
+
+export type AppCategory = DefaultAppCategory | (string & {});
 
 export type MarketplaceSection =
   | 'featured'
@@ -23,7 +25,8 @@ export type PageRoute =
   | 'contact'
   | 'privacy'
   | 'disclaimer'
-  | 'app-details';
+  | 'app-details'
+  | 'admin';
 
 export type IconGlyph =
   | 'pulse-chat'
@@ -73,10 +76,7 @@ export interface MarketplaceApp {
   downloadCountLabel: string;
   updatedDate: string;
   minAndroidVersion: string;
-  /**
-   * Replace `null` with a verified direct `.apk` URL when connecting live hosting.
-   * While `null`, the UI clearly labels the item as Demo Catalog data.
-   */
+  logoUrl?: string | null;
   apkDownloadUrl: string | null;
   isDemo: boolean;
   sections: MarketplaceSection[];
@@ -87,7 +87,9 @@ export interface MarketplaceApp {
 }
 
 export interface CategoryMeta {
+  id?: string;
   name: AppCategory;
   tagline: string;
   accentColor: string;
+  sortOrder?: number;
 }

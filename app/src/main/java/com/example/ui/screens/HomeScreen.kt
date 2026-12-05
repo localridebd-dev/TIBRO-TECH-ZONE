@@ -39,7 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
-import com.example.data.AppCategory
+import com.example.data.ManagedCategory
 import com.example.data.MarketplaceApp
 import com.example.ui.components.EmptySearchResultsCard
 import com.example.ui.components.FooterSection
@@ -48,7 +48,7 @@ import com.example.ui.components.MarketplaceAppCard
 import com.example.ui.components.Routes
 import com.example.ui.components.SearchAndFilterBar
 import com.example.ui.components.SectionHeaderRow
-import com.example.ui.components.categoryVectorIcon
+import com.example.ui.components.categoryVectorIconByName
 import com.example.ui.theme.ForestCardBorder
 import com.example.ui.theme.ForestDeep
 import com.example.ui.theme.ForestSurface
@@ -63,9 +63,9 @@ import kotlinx.coroutines.launch
 @Composable
 fun HomeScreen(
     uiState: MarketplaceUiState,
-    getCategoryCount: (AppCategory) -> Int,
+    getCategoryCount: (String) -> Int,
     onSearchQueryChange: (String) -> Unit,
-    onCategorySelected: (AppCategory?) -> Unit,
+    onCategorySelected: (String?) -> Unit,
     onResetFilters: () -> Unit,
     onAppClick: (MarketplaceApp) -> Unit,
     onDownloadClick: (MarketplaceApp) -> Unit,
@@ -108,18 +108,20 @@ fun HomeScreen(
             SearchAndFilterBar(
                 searchQuery = uiState.searchQuery,
                 onSearchQueryChange = onSearchQueryChange,
-                selectedCategory = uiState.selectedCategory,
-                onCategorySelected = onCategorySelected
+                selectedCategoryName = uiState.selectedCategoryName,
+                onCategoryNameSelected = onCategorySelected,
+                categories = uiState.managedCategories
             )
         }
 
         // Dynamic Filtered View when Search or Category Filter is Active
         if (uiState.isSearchActive) {
             item {
+                val activeCatName = uiState.selectedCategoryName ?: uiState.selectedCategory?.displayName
                 val activeTitle = buildString {
                     append("Results")
-                    if (uiState.selectedCategory != null) {
-                        append(" in ${uiState.selectedCategory.displayName}")
+                    if (activeCatName != null) {
+                        append(" in $activeCatName")
                     }
                     if (uiState.searchQuery.isNotBlank()) {
                         append(" for \"${uiState.searchQuery}\"")
@@ -127,7 +129,7 @@ fun HomeScreen(
                 }
                 SectionHeaderRow(
                     title = activeTitle,
-                    subtitle = "${uiState.filteredResults.size} matching demo apps",
+                    subtitle = "${uiState.filteredResults.size} matching apps",
                     actionLabel = stringResource(R.string.reset_filters),
                     onActionClick = onResetFilters
                 )
@@ -152,7 +154,7 @@ fun HomeScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     SectionHeaderRow(
                         title = stringResource(R.string.section_categories),
-                        subtitle = "8 curated Android app categories",
+                        subtitle = "${uiState.managedCategories.size} curated Android app categories",
                         actionLabel = stringResource(R.string.view_all),
                         onActionClick = { onNavigate(Routes.CATEGORIES) }
                     )
@@ -161,12 +163,12 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         modifier = Modifier.testTag("home_categories_row")
                     ) {
-                        items(AppCategory.entries) { category ->
+                        items(uiState.managedCategories, key = { it.id }) { category ->
                             HomeCategoryPillCard(
                                 category = category,
-                                count = getCategoryCount(category),
+                                count = getCategoryCount(category.name),
                                 onClick = {
-                                    onCategorySelected(category)
+                                    onCategorySelected(category.name)
                                     scope.launch { listState.animateScrollToItem(1) }
                                 }
                             )
@@ -234,7 +236,7 @@ fun HomeScreen(
 
 @Composable
 private fun HomeCategoryPillCard(
-    category: AppCategory,
+    category: ManagedCategory,
     count: Int,
     onClick: () -> Unit
 ) {
@@ -245,7 +247,7 @@ private fun HomeCategoryPillCard(
         border = BorderStroke(1.dp, ForestCardBorder),
         modifier = Modifier
             .width(156.dp)
-            .testTag("home_category_card_${category.name.lowercase()}")
+            .testTag("home_category_card_${category.id}")
     ) {
         Row(
             modifier = Modifier.padding(12.dp),
@@ -259,15 +261,15 @@ private fun HomeCategoryPillCard(
                 modifier = Modifier.size(40.dp)
             ) {
                 Icon(
-                    imageVector = categoryVectorIcon(category),
-                    contentDescription = category.displayName,
+                    imageVector = categoryVectorIconByName(category.name),
+                    contentDescription = category.name,
                     tint = category.accentColor,
                     modifier = Modifier.padding(9.dp)
                 )
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = category.displayName,
+                    text = category.name,
                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                     color = PureWhite,
                     maxLines = 1,

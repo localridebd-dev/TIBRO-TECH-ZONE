@@ -51,7 +51,7 @@ export const AppDetailsPage: React.FC<AppDetailsPageProps> = ({
       <section className="rounded-3xl bg-forest-surface border border-forest-border p-6 sm:p-8 shadow-card">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="flex items-center gap-5">
-            <AppIconBadge iconStyle={app.iconStyle} size="lg" />
+            <AppIconBadge iconStyle={app.iconStyle} logoUrl={app.logoUrl} alt={`${app.name} logo`} size="lg" />
             <div>
               <div className="flex flex-wrap items-center gap-2.5">
                 <h2 className="font-display text-2xl sm:text-3xl font-bold text-white">
@@ -133,7 +133,7 @@ export const AppDetailsPage: React.FC<AppDetailsPageProps> = ({
               }}
             >
               <div className="flex items-center justify-between">
-                <AppIconBadge iconStyle={app.iconStyle} size="sm" />
+                <AppIconBadge iconStyle={app.iconStyle} logoUrl={app.logoUrl} alt={`${app.name} logo`} size="sm" />
                 <span
                   className="px-2.5 py-1 rounded-lg font-mono text-[11px] font-bold border"
                   style={{

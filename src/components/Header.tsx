@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Menu, Search, X } from 'lucide-react';
+import { Menu, Search, ShieldCheck, X } from 'lucide-react';
 import { PageRoute } from '../types/marketplace';
 
 interface HeaderProps {
@@ -66,8 +66,21 @@ export const Header: React.FC<HeaderProps> = ({
           })}
           <button
             type="button"
+            onClick={() => handleNav('admin')}
+            className={`ml-2 px-3 py-2 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${
+              currentPage === 'admin'
+                ? 'bg-neon-green text-forest-void border-neon-green'
+                : 'bg-forest-surface border-forest-border text-sage-soft hover:border-neon-green hover:text-neon-green'
+            }`}
+            aria-label="Open Admin Panel"
+          >
+            <ShieldCheck className="w-4 h-4" />
+            Admin
+          </button>
+          <button
+            type="button"
             onClick={onSearchClick}
-            className="ml-2 p-2.5 rounded-xl bg-forest-surface border border-forest-border text-neon-green hover:border-neon-green transition-colors"
+            className="p-2.5 rounded-xl bg-forest-surface border border-forest-border text-neon-green hover:border-neon-green transition-colors"
             aria-label="Jump to search"
           >
             <Search className="w-4 h-4" />
@@ -118,7 +131,7 @@ export const Header: React.FC<HeaderProps> = ({
               );
             })}
           </div>
-          <div className="pt-2 border-t border-forest-border flex gap-2">
+          <div className="pt-2 border-t border-forest-border flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => handleNav('privacy')}
@@ -132,6 +145,14 @@ export const Header: React.FC<HeaderProps> = ({
               className="flex-1 py-2.5 px-3 rounded-xl bg-forest-surface border border-forest-border text-xs font-medium text-sage-muted hover:text-white"
             >
               Disclaimer
+            </button>
+            <button
+              type="button"
+              onClick={() => handleNav('admin')}
+              className="w-full py-2.5 px-3 rounded-xl bg-forest-surface border border-neon-green/40 text-xs font-semibold text-neon-green hover:bg-neon-green/10 inline-flex items-center justify-center gap-1.5"
+            >
+              <ShieldCheck className="w-4 h-4" />
+              Admin Panel
             </button>
           </div>
         </div>

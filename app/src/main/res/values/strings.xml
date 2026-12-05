@@ -13,6 +13,7 @@
     <string name="nav_contact">Contact</string>
     <string name="nav_privacy">Privacy Policy</string>
     <string name="nav_disclaimer">Disclaimer</string>
+    <string name="nav_admin">Admin</string>
     <string name="search_placeholder">Search apps, games, or tools...</string>
     <string name="clear_search">Clear search</string>
     <string name="filter_all">All</string>

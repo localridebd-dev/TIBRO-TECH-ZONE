@@ -21,7 +21,7 @@ export const AppCard: React.FC<AppCardProps> = ({
     >
       <div>
         <div className="flex items-start gap-3">
-          <AppIconBadge iconStyle={app.iconStyle} size="md" />
+          <AppIconBadge iconStyle={app.iconStyle} logoUrl={app.logoUrl} alt={`${app.name} logo`} size="md" />
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-sans font-bold text-base text-white truncate group-hover:text-neon-green transition-colors">

@@ -1,9 +1,11 @@
-import { useMemo, useState } from 'react';
-import { APPS_CATALOG } from './data/appsCatalog';
-import { AppCategory, MarketplaceApp, PageRoute } from './types/marketplace';
+import { useEffect, useMemo, useState } from 'react';
+import { APP_CATEGORIES, APPS_CATALOG } from './data/appsCatalog';
+import { subscribeToMarketplaceCatalog } from './services/firestoreMarketplace';
+import { AppCategory, CategoryMeta, MarketplaceApp, PageRoute } from './types/marketplace';
 import { DownloadModal } from './components/DownloadModal';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
+import { AdminPage } from './pages/AdminPage';
 import { AppDetailsPage } from './pages/AppDetailsPage';
 import { CatalogPage, CategoriesPage } from './pages/CatalogPage';
 import { HomePage } from './pages/HomePage';
@@ -20,6 +22,26 @@ export function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<AppCategory | null>(null);
   const [activeDownloadApp, setActiveDownloadApp] = useState<MarketplaceApp | null>(null);
+
+  const [catalogApps, setCatalogApps] = useState<MarketplaceApp[]>(APPS_CATALOG);
+  const [catalogCategories, setCatalogCategories] = useState<CategoryMeta[]>(APP_CATEGORIES);
+  const [isSynced, setIsSynced] = useState(false);
+  const [isCatalogSeeded, setIsCatalogSeeded] = useState(false);
+
+  useEffect(() => {
+    const unsubscribe = subscribeToMarketplaceCatalog({
+      onData: ({ apps, categories, seeded, synced }) => {
+        setCatalogApps(apps);
+        setCatalogCategories(categories);
+        setIsCatalogSeeded(seeded);
+        setIsSynced(synced);
+      },
+      onError: () => {
+        // Keep current catalog state cleanly if offline or temporarily unreachable
+      },
+    });
+    return () => unsubscribe();
+  }, []);
 
   const navigateTo = (page: PageRoute) => {
     setCurrentPage(page);
@@ -42,7 +64,7 @@ export function App() {
 
   const filteredApps = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return APPS_CATALOG.filter((app) => {
+    return catalogApps.filter((app) => {
       const matchesCategory = selectedCategory === null || app.category === selectedCategory;
       const matchesQuery =
         q.length === 0 ||
@@ -52,11 +74,11 @@ export function App() {
         app.category.toLowerCase().includes(q);
       return matchesCategory && matchesQuery;
     });
-  }, [searchQuery, selectedCategory]);
+  }, [catalogApps, searchQuery, selectedCategory]);
 
   const filteredGames = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return APPS_CATALOG.filter((app) => {
+    return catalogApps.filter((app) => {
       const isGame = app.category === 'Games' || app.sections.includes('popular_games');
       const matchesQuery =
         q.length === 0 ||
@@ -65,30 +87,34 @@ export function App() {
         app.shortDescription.toLowerCase().includes(q);
       return isGame && matchesQuery;
     });
-  }, [searchQuery]);
+  }, [catalogApps, searchQuery]);
 
   const selectedApp = useMemo(
-    () => APPS_CATALOG.find((a) => a.id === selectedAppId) ?? null,
-    [selectedAppId]
+    () => catalogApps.find((a) => a.id === selectedAppId) ?? null,
+    [catalogApps, selectedAppId]
   );
 
   const relatedApps = useMemo(() => {
     if (!selectedApp) return [];
     const explicit = selectedApp.relatedAppIds
-      .map((id) => APPS_CATALOG.find((a) => a.id === id))
+      .map((id) => catalogApps.find((a) => a.id === id))
       .filter((a): a is MarketplaceApp => Boolean(a));
     if (explicit.length >= 4) return explicit.slice(0, 4);
-    const sameCat = APPS_CATALOG.filter(
+    const sameCat = catalogApps.filter(
       (a) => a.id !== selectedApp.id && a.category === selectedApp.category
     );
-    const merged = [...explicit, ...sameCat, ...APPS_CATALOG.filter((a) => a.id !== selectedApp.id)];
+    const merged = [
+      ...explicit,
+      ...sameCat,
+      ...catalogApps.filter((a) => a.id !== selectedApp.id),
+    ];
     const unique: MarketplaceApp[] = [];
     for (const item of merged) {
       if (!unique.some((u) => u.id === item.id)) unique.push(item);
       if (unique.length === 4) break;
     }
     return unique;
-  }, [selectedApp]);
+  }, [catalogApps, selectedApp]);
 
   const handleHeaderSearchClick = () => {
     if (currentPage !== 'home') {
@@ -110,8 +136,9 @@ export function App() {
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         {currentPage === 'home' && (
           <HomePage
-            allApps={APPS_CATALOG}
+            allApps={catalogApps}
             filteredApps={filteredApps}
+            categories={catalogCategories}
             searchQuery={searchQuery}
             selectedCategory={selectedCategory}
             onSearchQueryChange={setSearchQuery}
@@ -127,6 +154,7 @@ export function App() {
           <CatalogPage
             gamesOnly={false}
             apps={filteredApps}
+            categories={catalogCategories}
             searchQuery={searchQuery}
             selectedCategory={selectedCategory}
             onSearchQueryChange={setSearchQuery}
@@ -141,6 +169,7 @@ export function App() {
           <CatalogPage
             gamesOnly={true}
             apps={filteredGames}
+            categories={catalogCategories}
             searchQuery={searchQuery}
             selectedCategory={null}
             onSearchQueryChange={setSearchQuery}
@@ -153,7 +182,8 @@ export function App() {
 
         {currentPage === 'categories' && (
           <CategoriesPage
-            allApps={APPS_CATALOG}
+            allApps={catalogApps}
+            categories={catalogCategories}
             onPickCategory={setSelectedCategory}
             onNavigate={navigateTo}
           />
@@ -166,6 +196,15 @@ export function App() {
             onBack={() => navigateTo('home')}
             onDownloadApp={setActiveDownloadApp}
             onSelectApp={openAppDetails}
+          />
+        )}
+
+        {currentPage === 'admin' && (
+          <AdminPage
+            allApps={catalogApps}
+            categories={catalogCategories}
+            isSynced={isSynced}
+            isCatalogSeeded={isCatalogSeeded}
           />
         )}
 

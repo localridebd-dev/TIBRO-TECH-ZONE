@@ -34,8 +34,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import coil.compose.SubcomposeAsyncImage
 import com.example.data.AppCategory
 import com.example.data.AppIconStyle
 import com.example.data.IconGlyph
@@ -70,11 +72,15 @@ fun categoryVectorIcon(category: AppCategory): ImageVector = when (category) {
     AppCategory.EDUCATION -> Icons.Rounded.School
 }
 
+fun categoryVectorIconByName(name: String): ImageVector =
+    AppCategory.fromDisplayName(name)?.let { categoryVectorIcon(it) } ?: Icons.Rounded.Build
+
 @Composable
 fun AppIconBadge(
     iconStyle: AppIconStyle,
     contentDescription: String,
     size: Dp = 56.dp,
+    logoUrl: String? = null,
     modifier: Modifier = Modifier
 ) {
     val cornerRadius = (size.value * 0.27f).dp
@@ -96,11 +102,36 @@ fun AppIconBadge(
             ),
         contentAlignment = Alignment.Center
     ) {
-        Icon(
-            imageVector = glyphToVector(iconStyle.glyph),
-            contentDescription = contentDescription,
-            tint = iconStyle.accentTint,
-            modifier = Modifier.size(size * 0.54f)
-        )
+        if (!logoUrl.isNullOrBlank()) {
+            SubcomposeAsyncImage(
+                model = logoUrl,
+                contentDescription = contentDescription,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.size(size),
+                loading = {
+                    Icon(
+                        imageVector = glyphToVector(iconStyle.glyph),
+                        contentDescription = contentDescription,
+                        tint = iconStyle.accentTint,
+                        modifier = Modifier.size(size * 0.54f)
+                    )
+                },
+                error = {
+                    Icon(
+                        imageVector = glyphToVector(iconStyle.glyph),
+                        contentDescription = contentDescription,
+                        tint = iconStyle.accentTint,
+                        modifier = Modifier.size(size * 0.54f)
+                    )
+                }
+            )
+        } else {
+            Icon(
+                imageVector = glyphToVector(iconStyle.glyph),
+                contentDescription = contentDescription,
+                tint = iconStyle.accentTint,
+                modifier = Modifier.size(size * 0.54f)
+            )
+        }
     }
 }

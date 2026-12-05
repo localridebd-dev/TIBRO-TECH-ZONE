@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   AudioLines,
   Camera,
@@ -38,6 +38,8 @@ export function getCategoryIcon(category: AppCategory, className = 'w-5 h-5') {
       return <Wrench className={className} />;
     case 'Education':
       return <GraduationCap className={className} />;
+    default:
+      return <Wrench className={className} />;
   }
 }
 
@@ -75,20 +77,32 @@ function getGlyphIcon(glyph: IconGlyph, className: string) {
       return <Wifi className={className} />;
     case 'code-spark':
       return <Code2 className={className} />;
+    default:
+      return <Wrench className={className} />;
   }
 }
 
 interface AppIconBadgeProps {
   iconStyle: AppIconStyle;
+  logoUrl?: string | null;
+  alt?: string;
   size?: 'sm' | 'md' | 'lg';
   className?: string;
 }
 
 export const AppIconBadge: React.FC<AppIconBadgeProps> = ({
   iconStyle,
+  logoUrl,
+  alt = 'App logo',
   size = 'md',
   className = '',
 }) => {
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [logoUrl]);
+
   const sizeClasses = {
     sm: 'w-9 h-9 rounded-xl',
     md: 'w-14 h-14 rounded-2xl',
@@ -101,16 +115,27 @@ export const AppIconBadge: React.FC<AppIconBadgeProps> = ({
     lg: 'w-10 h-10',
   }[size];
 
+  const showImage = Boolean(logoUrl && logoUrl.trim() && !imgError);
+
   return (
     <div
-      className={`shrink-0 flex items-center justify-center border ${sizeClasses} ${className}`}
+      className={`shrink-0 flex items-center justify-center border overflow-hidden ${sizeClasses} ${className}`}
       style={{
         background: `linear-gradient(135deg, ${iconStyle.gradientStart}, ${iconStyle.gradientEnd})`,
         borderColor: `${iconStyle.accentColor}66`,
         color: iconStyle.accentColor,
       }}
     >
-      {getGlyphIcon(iconStyle.glyph, iconSizes)}
+      {showImage ? (
+        <img
+          src={logoUrl!}
+          alt={alt}
+          className="w-full h-full object-cover"
+          onError={() => setImgError(true)}
+        />
+      ) : (
+        getGlyphIcon(iconStyle.glyph, iconSizes)
+      )}
     </div>
   );
 };

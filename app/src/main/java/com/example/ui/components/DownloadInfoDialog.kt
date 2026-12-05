@@ -71,7 +71,8 @@ fun DownloadInfoDialog(
                     AppIconBadge(
                         iconStyle = app.iconStyle,
                         contentDescription = "${app.name} icon",
-                        size = 52.dp
+                        size = 52.dp,
+                        logoUrl = app.logoUrl
                     )
                     Column(modifier = Modifier.weight(1f)) {
                         Text(

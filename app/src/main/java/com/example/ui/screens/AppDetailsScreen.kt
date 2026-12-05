@@ -109,7 +109,7 @@ fun AppDetailsScreen(
                 Spacer(modifier = Modifier.width(12.dp))
                 Column {
                     Text(
-                        text = app.category.displayName,
+                        text = app.categoryName,
                         style = MaterialTheme.typography.labelMedium,
                         color = NeonGreen
                     )
@@ -139,7 +139,8 @@ fun AppDetailsScreen(
                         AppIconBadge(
                             iconStyle = app.iconStyle,
                             contentDescription = "${app.name} icon",
-                            size = 80.dp
+                            size = 80.dp,
+                            logoUrl = app.logoUrl
                         )
 
                         Column(modifier = Modifier.weight(1f)) {
@@ -490,7 +491,8 @@ private fun ScreenshotMockupCard(
                     AppIconBadge(
                         iconStyle = app.iconStyle,
                         contentDescription = "${app.name} preview",
-                        size = 34.dp
+                        size = 34.dp,
+                        logoUrl = app.logoUrl
                     )
                     Surface(
                         color = preview.secondaryColor.copy(alpha = 0.18f),

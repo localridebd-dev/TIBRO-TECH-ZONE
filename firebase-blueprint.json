@@ -1,0 +1,125 @@
+{
+  "entities": {
+    "MarketplaceAppDoc": {
+      "title": "MarketplaceAppDoc",
+      "description": "Android app listing stored in the TIBRO TECH ZONE Firestore catalog.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "App display name (1..80 chars)." },
+        "developer": { "type": "string", "description": "Developer or publisher name (1..80 chars)." },
+        "packageName": { "type": "string", "description": "Android package identifier (1..150 chars)." },
+        "category": { "type": "string", "description": "Category name (1..60 chars)." },
+        "shortDescription": { "type": "string", "description": "Card summary description (1..240 chars)." },
+        "fullDescription": { "type": "string", "description": "Full App Details description (1..3000 chars)." },
+        "logoUrl": { "type": "string", "description": "Optional custom app logo image URL (0..600 chars)." },
+        "iconGlyph": { "type": "string", "description": "Fallback vector icon glyph key (1..40 chars)." },
+        "accentColorHex": { "type": "string", "description": "Accent hex color string (4..9 chars)." },
+        "gradientStartHex": { "type": "string", "description": "Badge gradient start hex (4..9 chars)." },
+        "gradientEndHex": { "type": "string", "description": "Badge gradient end hex (4..9 chars)." },
+        "version": { "type": "string", "description": "App version label (1..40 chars)." },
+        "fileSize": { "type": "string", "description": "APK file size label (1..30 chars)." },
+        "rating": { "type": "number", "description": "App rating from 0.0 to 5.0." },
+        "downloadCountLabel": { "type": "string", "description": "Display count label (1..60 chars)." },
+        "updatedDate": { "type": "string", "description": "Human-readable update date (1..40 chars)." },
+        "minAndroidVersion": { "type": "string", "description": "Minimum Android OS requirement (1..40 chars)." },
+        "apkDownloadUrl": { "type": "string", "description": "Optional direct HTTPS APK download link (0..600 chars)." },
+        "demoEntry": { "type": "boolean", "description": "True if this listing is an initial demo entry." },
+        "sections": { "type": "array", "description": "Homepage section keys (max 6 items)." },
+        "highlights": { "type": "array", "description": "Feature bullet highlights (max 12 items)." },
+        "installSteps": { "type": "array", "description": "APK installation steps (max 10 items)." },
+        "createdByUid": { "type": "string", "description": "Admin UID that created this record." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "name",
+        "developer",
+        "packageName",
+        "category",
+        "shortDescription",
+        "fullDescription",
+        "iconGlyph",
+        "accentColorHex",
+        "gradientStartHex",
+        "gradientEndHex",
+        "version",
+        "fileSize",
+        "rating",
+        "downloadCountLabel",
+        "updatedDate",
+        "minAndroidVersion",
+        "demoEntry",
+        "sections",
+        "highlights",
+        "installSteps",
+        "createdByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CategoryDoc": {
+      "title": "CategoryDoc",
+      "description": "Marketplace category managed from the Admin Panel.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Category display name (1..60 chars)." },
+        "tagline": { "type": "string", "description": "Short category description (1..160 chars)." },
+        "accentColorHex": { "type": "string", "description": "Hex color for category icon/badge." },
+        "sortOrder": { "type": "integer", "description": "Display order index (0..1000)." },
+        "createdByUid": { "type": "string", "description": "Admin UID that created this category." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "name",
+        "tagline",
+        "accentColorHex",
+        "sortOrder",
+        "createdByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CatalogStateDoc": {
+      "title": "CatalogStateDoc",
+      "description": "Tracks whether initial demo catalog seeding has been performed.",
+      "type": "object",
+      "properties": {
+        "seeded": { "type": "boolean" },
+        "updatedByUid": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["seeded", "updatedByUid", "updatedAt"]
+    },
+    "AdminUserDoc": {
+      "title": "AdminUserDoc",
+      "description": "Authorized admin account entry.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "addedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "addedByUid", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/apps/{appId}": {
+      "schema": { "$ref": "#/entities/MarketplaceAppDoc" },
+      "description": "Publicly readable Android app catalog; admin-only create, update, and delete."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/CategoryDoc" },
+      "description": "Publicly readable app categories; admin-only management."
+    },
+    "/metadata/{docId}": {
+      "schema": { "$ref": "#/entities/CatalogStateDoc" },
+      "description": "Catalog initialization state document."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUserDoc" },
+      "description": "Admin access registry protected by bootstrapped admin and existing admins."
+    }
+  }
+}

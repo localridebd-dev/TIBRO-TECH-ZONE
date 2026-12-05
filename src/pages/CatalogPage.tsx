@@ -1,6 +1,6 @@
 import React from 'react';
 import { APP_CATEGORIES } from '../data/appsCatalog';
-import { AppCategory, MarketplaceApp, PageRoute } from '../types/marketplace';
+import { AppCategory, CategoryMeta, MarketplaceApp, PageRoute } from '../types/marketplace';
 import { AppCard } from '../components/AppCard';
 import { getCategoryIcon } from '../components/AppIcon';
 import { EmptyResultsCard, SearchFilterBar } from '../components/SearchFilterBar';
@@ -9,6 +9,7 @@ import { SectionHeader } from '../components/SectionHeader';
 interface CatalogPageProps {
   gamesOnly: boolean;
   apps: MarketplaceApp[];
+  categories?: CategoryMeta[];
   searchQuery: string;
   selectedCategory: AppCategory | null;
   onSearchQueryChange: (q: string) => void;
@@ -21,6 +22,7 @@ interface CatalogPageProps {
 export const CatalogPage: React.FC<CatalogPageProps> = ({
   gamesOnly,
   apps,
+  categories = APP_CATEGORIES,
   searchQuery,
   selectedCategory,
   onSearchQueryChange,
@@ -35,8 +37,8 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
         title={gamesOnly ? 'Popular Games' : 'All Android Apps'}
         subtitle={
           gamesOnly
-            ? `High-FPS action, racing, and strategy APK catalog (Demo) • ${apps.length} titles`
-            : `Browse every app across all 8 TIBRO TECH ZONE categories • ${apps.length} items`
+            ? `High-FPS action, racing, and strategy APK catalog • ${apps.length} titles`
+            : `Browse every app across all ${categories.length} TIBRO TECH ZONE categories • ${apps.length} items`
         }
       />
 
@@ -45,6 +47,7 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
         onSearchQueryChange={onSearchQueryChange}
         selectedCategory={selectedCategory}
         onCategorySelected={onCategorySelected}
+        categories={categories}
         showCategoryChips={!gamesOnly}
         totalMatchingCount={apps.length}
       />
@@ -69,12 +72,14 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
 
 interface CategoriesPageProps {
   allApps: MarketplaceApp[];
+  categories?: CategoryMeta[];
   onPickCategory: (category: AppCategory) => void;
   onNavigate: (page: PageRoute) => void;
 }
 
 export const CategoriesPage: React.FC<CategoriesPageProps> = ({
   allApps,
+  categories = APP_CATEGORIES,
   onPickCategory,
   onNavigate,
 }) => {
@@ -82,11 +87,11 @@ export const CategoriesPage: React.FC<CategoriesPageProps> = ({
     <div className="space-y-6">
       <SectionHeader
         title="Categories"
-        subtitle="Explore all 8 Android marketplace categories"
+        subtitle={`Explore all ${categories.length} Android marketplace categories`}
       />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {APP_CATEGORIES.map((category) => {
+        {categories.map((category) => {
           const count = allApps.filter((a) => a.category === category.name).length;
           return (
             <button

@@ -32,6 +32,7 @@ import androidx.compose.material.icons.rounded.MailOutline
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.PrivacyTip
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -77,6 +78,7 @@ object Routes {
     const val CONTACT = "contact"
     const val PRIVACY = "privacy"
     const val DISCLAIMER = "disclaimer"
+    const val ADMIN = "admin"
     const val APP_DETAILS = "app_details/{appId}"
 
     fun appDetails(appId: String): String = "app_details/$appId"
@@ -158,6 +160,18 @@ fun TibroStickyHeader(
                                         color = if (selected) NeonGreen else SoftWhite
                                     )
                                 }
+                            }
+                            IconButton(
+                                onClick = { onNavigate(Routes.ADMIN) },
+                                modifier = Modifier
+                                    .size(48.dp)
+                                    .testTag("header_admin_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Security,
+                                    contentDescription = stringResource(R.string.nav_admin),
+                                    tint = if (currentRoute == Routes.ADMIN) NeonGreen else SoftWhite
+                                )
                             }
                             IconButton(
                                 onClick = onSearchClick,
@@ -273,7 +287,8 @@ fun TibroDrawerContent(
         NavDestinationItem(Routes.ABOUT, stringResource(R.string.nav_about), Icons.Rounded.Info),
         NavDestinationItem(Routes.CONTACT, stringResource(R.string.nav_contact), Icons.Rounded.MailOutline),
         NavDestinationItem(Routes.PRIVACY, stringResource(R.string.nav_privacy), Icons.Rounded.PrivacyTip),
-        NavDestinationItem(Routes.DISCLAIMER, stringResource(R.string.nav_disclaimer), Icons.Rounded.Gavel)
+        NavDestinationItem(Routes.DISCLAIMER, stringResource(R.string.nav_disclaimer), Icons.Rounded.Gavel),
+        NavDestinationItem(Routes.ADMIN, stringResource(R.string.nav_admin), Icons.Rounded.Security)
     )
 
     Column(
@@ -403,7 +418,8 @@ fun FooterSection(
         Routes.ABOUT to stringResource(R.string.nav_about),
         Routes.CONTACT to stringResource(R.string.nav_contact),
         Routes.PRIVACY to stringResource(R.string.nav_privacy),
-        Routes.DISCLAIMER to stringResource(R.string.nav_disclaimer)
+        Routes.DISCLAIMER to stringResource(R.string.nav_disclaimer),
+        Routes.ADMIN to stringResource(R.string.nav_admin)
     )
 
     Surface(

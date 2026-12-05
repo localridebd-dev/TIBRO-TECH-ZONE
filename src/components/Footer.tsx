@@ -14,6 +14,7 @@ const FOOTER_LINKS: { route: PageRoute; label: string }[] = [
   { route: 'contact', label: 'Contact Us' },
   { route: 'privacy', label: 'Privacy Policy' },
   { route: 'disclaimer', label: 'Disclaimer' },
+  { route: 'admin', label: 'Admin Panel' },
 ];
 
 export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {

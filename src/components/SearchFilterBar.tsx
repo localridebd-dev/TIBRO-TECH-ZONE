@@ -1,7 +1,7 @@
 import React from 'react';
 import { Search, SearchX, X } from 'lucide-react';
 import { APP_CATEGORIES } from '../data/appsCatalog';
-import { AppCategory } from '../types/marketplace';
+import { AppCategory, CategoryMeta } from '../types/marketplace';
 import { getCategoryIcon } from './AppIcon';
 
 interface SearchFilterBarProps {
@@ -9,6 +9,7 @@ interface SearchFilterBarProps {
   onSearchQueryChange: (value: string) => void;
   selectedCategory: AppCategory | null;
   onCategorySelected: (category: AppCategory | null) => void;
+  categories?: CategoryMeta[];
   showCategoryChips?: boolean;
   totalMatchingCount?: number;
 }
@@ -18,6 +19,7 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
   onSearchQueryChange,
   selectedCategory,
   onCategorySelected,
+  categories = APP_CATEGORIES,
   showCategoryChips = true,
   totalMatchingCount,
 }) => {
@@ -66,7 +68,7 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
             All
           </button>
 
-          {APP_CATEGORIES.map((category) => {
+          {categories.map((category) => {
             const active = selectedCategory === category.name;
             return (
               <button

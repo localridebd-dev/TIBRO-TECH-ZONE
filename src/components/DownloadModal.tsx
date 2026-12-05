@@ -30,7 +30,7 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <AppIconBadge iconStyle={app.iconStyle} size="md" />
+            <AppIconBadge iconStyle={app.iconStyle} logoUrl={app.logoUrl} alt={`${app.name} logo`} size="md" />
             <div>
               <h3 id="download-modal-title" className="font-display text-lg font-bold text-white">
                 {app.name}

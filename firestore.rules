@@ -1,0 +1,217 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isBootstrappedAdmin() {
+      return isSignedIn() &&
+             request.auth.token.email == 'ariyanrakibtibro@gmail.com' &&
+             request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() ||
+             (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidHexColor(val) {
+      return val is string && val.size() >= 4 && val.size() <= 9 && val.matches('^#[0-9a-fA-F]{3,8}$');
+    }
+
+    function isValidOptionalUrl(val) {
+      return val == null ||
+             (val is string && val.size() <= 600 && (val == '' || val.matches('^https?://.*')));
+    }
+
+    function isValidBoundedStringList(arr, maxLen) {
+      return arr is list &&
+             arr.size() <= maxLen &&
+             (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 400));
+    }
+
+    function isValidApp(data) {
+      return data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             data.developer is string && data.developer.size() >= 1 && data.developer.size() <= 80 &&
+             data.packageName is string && data.packageName.size() >= 1 && data.packageName.size() <= 150 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+             data.shortDescription is string && data.shortDescription.size() >= 1 && data.shortDescription.size() <= 240 &&
+             data.fullDescription is string && data.fullDescription.size() >= 1 && data.fullDescription.size() <= 3000 &&
+             (!('logoUrl' in data) || isValidOptionalUrl(data.logoUrl)) &&
+             data.iconGlyph is string && data.iconGlyph.size() >= 1 && data.iconGlyph.size() <= 40 &&
+             isValidHexColor(data.accentColorHex) &&
+             isValidHexColor(data.gradientStartHex) &&
+             isValidHexColor(data.gradientEndHex) &&
+             data.version is string && data.version.size() >= 1 && data.version.size() <= 40 &&
+             data.fileSize is string && data.fileSize.size() >= 1 && data.fileSize.size() <= 30 &&
+             data.rating is number && data.rating >= 0 && data.rating <= 5 &&
+             data.downloadCountLabel is string && data.downloadCountLabel.size() >= 1 && data.downloadCountLabel.size() <= 60 &&
+             data.updatedDate is string && data.updatedDate.size() >= 1 && data.updatedDate.size() <= 40 &&
+             data.minAndroidVersion is string && data.minAndroidVersion.size() >= 1 && data.minAndroidVersion.size() <= 40 &&
+             (!('apkDownloadUrl' in data) || isValidOptionalUrl(data.apkDownloadUrl)) &&
+             data.demoEntry is bool &&
+             isValidBoundedStringList(data.sections, 6) &&
+             isValidBoundedStringList(data.highlights, 12) &&
+             isValidBoundedStringList(data.installSteps, 10) &&
+             data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128;
+    }
+
+    function isValidCategory(data) {
+      return data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+             data.tagline is string && data.tagline.size() >= 1 && data.tagline.size() <= 160 &&
+             isValidHexColor(data.accentColorHex) &&
+             data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 1000 &&
+             data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128;
+    }
+
+    function isValidCatalogState(data) {
+      return data.seeded is bool &&
+             data.updatedByUid is string && data.updatedByUid.size() >= 1 && data.updatedByUid.size() <= 128 &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAdminDoc(data) {
+      return data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+             (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 80)) &&
+             data.addedByUid is string && data.addedByUid.size() >= 1 && data.addedByUid.size() <= 128;
+    }
+
+    // Public App Catalogue: anyone can browse; only verified Admins can create/edit/delete
+    match /apps/{appId} {
+      allow get: if isValidId(appId);
+      allow list: if true;
+
+      allow create: if isAdmin() &&
+                       isValidId(appId) &&
+                       incoming().createdByUid == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'name', 'developer', 'packageName', 'category',
+                         'shortDescription', 'fullDescription', 'iconGlyph',
+                         'accentColorHex', 'gradientStartHex', 'gradientEndHex',
+                         'version', 'fileSize', 'rating', 'downloadCountLabel',
+                         'updatedDate', 'minAndroidVersion', 'demoEntry',
+                         'sections', 'highlights', 'installSteps',
+                         'createdByUid', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'name', 'developer', 'packageName', 'category',
+                         'shortDescription', 'fullDescription', 'logoUrl', 'iconGlyph',
+                         'accentColorHex', 'gradientStartHex', 'gradientEndHex',
+                         'version', 'fileSize', 'rating', 'downloadCountLabel',
+                         'updatedDate', 'minAndroidVersion', 'apkDownloadUrl', 'demoEntry',
+                         'sections', 'highlights', 'installSteps',
+                         'createdByUid', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidApp(incoming());
+
+      allow update: if isAdmin() &&
+                       isValidId(appId) &&
+                       isValidApp(incoming()) &&
+                       incoming().createdByUid == existing().createdByUid &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'name', 'developer', 'packageName', 'category',
+                         'shortDescription', 'fullDescription', 'logoUrl', 'iconGlyph',
+                         'accentColorHex', 'gradientStartHex', 'gradientEndHex',
+                         'version', 'fileSize', 'rating', 'downloadCountLabel',
+                         'updatedDate', 'minAndroidVersion', 'apkDownloadUrl', 'demoEntry',
+                         'sections', 'highlights', 'installSteps', 'updatedAt'
+                       ]);
+
+      allow delete: if isAdmin() && isValidId(appId);
+    }
+
+    // Managed Categories: publicly readable; admin-only create/edit/delete
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId);
+      allow list: if true;
+
+      allow create: if isAdmin() &&
+                       isValidId(categoryId) &&
+                       incoming().createdByUid == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'name', 'tagline', 'accentColorHex', 'sortOrder',
+                         'createdByUid', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'name', 'tagline', 'accentColorHex', 'sortOrder',
+                         'createdByUid', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidCategory(incoming());
+
+      allow update: if isAdmin() &&
+                       isValidId(categoryId) &&
+                       isValidCategory(incoming()) &&
+                       incoming().createdByUid == existing().createdByUid &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'name', 'tagline', 'accentColorHex', 'sortOrder', 'updatedAt'
+                       ]);
+
+      allow delete: if isAdmin() && isValidId(categoryId);
+    }
+
+    // Catalog Initialization Metadata
+    match /metadata/{docId} {
+      allow get: if isValidId(docId);
+      allow list: if false;
+
+      allow create, update: if isAdmin() &&
+                               isValidId(docId) &&
+                               incoming().updatedByUid == request.auth.uid &&
+                               incoming().keys().hasAll(['seeded', 'updatedByUid', 'updatedAt']) &&
+                               incoming().keys().hasOnly(['seeded', 'updatedByUid', 'updatedAt']) &&
+                               isValidCatalogState(incoming());
+
+      allow delete: if isAdmin() && isValidId(docId);
+    }
+
+    // Admin Access Registry
+    match /admins/{uid} {
+      allow get: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isAdmin() &&
+                       isValidId(uid) &&
+                       incoming().addedByUid == request.auth.uid &&
+                       incoming().keys().hasAll(['email', 'addedByUid', 'createdAt']) &&
+                       incoming().keys().hasOnly(['email', 'displayName', 'addedByUid', 'createdAt']) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       isValidAdminDoc(incoming());
+
+      allow update: if isAdmin() &&
+                       isValidId(uid) &&
+                       isValidAdminDoc(incoming()) &&
+                       incoming().addedByUid == existing().addedByUid &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName']);
+
+      allow delete: if isAdmin() && isValidId(uid);
+    }
+  }
+}

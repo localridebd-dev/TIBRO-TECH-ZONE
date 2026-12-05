@@ -75,7 +75,8 @@ fun MarketplaceAppCard(
                 AppIconBadge(
                     iconStyle = app.iconStyle,
                     contentDescription = "${app.name} icon",
-                    size = 54.dp
+                    size = 54.dp,
+                    logoUrl = app.logoUrl
                 )
 
                 Column(modifier = Modifier.weight(1f)) {
@@ -112,7 +113,7 @@ fun MarketplaceAppCard(
                     Spacer(modifier = Modifier.height(2.dp))
 
                     Text(
-                        text = "${app.category.displayName} • ${app.developer}",
+                        text = "${app.categoryName} • ${app.developer}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MutedSage,
                         maxLines = 1,

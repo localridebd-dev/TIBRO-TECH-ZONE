@@ -1,6 +1,6 @@
 import React from 'react';
 import { APP_CATEGORIES } from '../data/appsCatalog';
-import { AppCategory, MarketplaceApp, PageRoute } from '../types/marketplace';
+import { AppCategory, CategoryMeta, MarketplaceApp, PageRoute } from '../types/marketplace';
 import { AppCard } from '../components/AppCard';
 import { getCategoryIcon } from '../components/AppIcon';
 import { HeroBanner } from '../components/HeroBanner';
@@ -10,6 +10,7 @@ import { SectionHeader } from '../components/SectionHeader';
 interface HomePageProps {
   allApps: MarketplaceApp[];
   filteredApps: MarketplaceApp[];
+  categories?: CategoryMeta[];
   searchQuery: string;
   selectedCategory: AppCategory | null;
   onSearchQueryChange: (query: string) => void;
@@ -23,6 +24,7 @@ interface HomePageProps {
 export const HomePage: React.FC<HomePageProps> = ({
   allApps,
   filteredApps,
+  categories = APP_CATEGORIES,
   searchQuery,
   selectedCategory,
   onSearchQueryChange,
@@ -54,6 +56,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         onSearchQueryChange={onSearchQueryChange}
         selectedCategory={selectedCategory}
         onCategorySelected={onCategorySelected}
+        categories={categories}
         totalMatchingCount={filteredApps.length}
       />
 
@@ -65,7 +68,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 ? `${selectedCategory}${searchQuery ? ` • "${searchQuery}"` : ''}`
                 : `Search results for "${searchQuery}"`
             }
-            subtitle={`${filteredApps.length} matching demo apps`}
+            subtitle={`${filteredApps.length} matching apps`}
             actionLabel="Reset Filters"
             onAction={onResetFilters}
           />
@@ -90,12 +93,12 @@ export const HomePage: React.FC<HomePageProps> = ({
           <section className="space-y-4">
             <SectionHeader
               title="Browse Categories"
-              subtitle="8 curated Android app categories"
+              subtitle={`${categories.length} curated Android app categories`}
               actionLabel="View All"
               onAction={() => onNavigate('categories')}
             />
             <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
-              {APP_CATEGORIES.map((category) => (
+              {categories.map((category) => (
                 <button
                   key={category.name}
                   type="button"

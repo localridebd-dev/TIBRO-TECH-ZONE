@@ -42,7 +42,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.R
-import com.example.data.AppCategory
+import com.example.data.ManagedCategory
+import com.example.data.defaultManagedCategories
 import com.example.ui.theme.ForestCardBorder
 import com.example.ui.theme.ForestSurface
 import com.example.ui.theme.ForestSurfaceElevated
@@ -56,8 +57,9 @@ import com.example.ui.theme.SoftWhite
 fun SearchAndFilterBar(
     searchQuery: String,
     onSearchQueryChange: (String) -> Unit,
-    selectedCategory: AppCategory?,
-    onCategorySelected: (AppCategory?) -> Unit,
+    selectedCategoryName: String?,
+    onCategoryNameSelected: (String?) -> Unit,
+    categories: List<ManagedCategory> = defaultManagedCategories(),
     showCategoryChips: Boolean = true,
     modifier: Modifier = Modifier
 ) {
@@ -124,10 +126,10 @@ fun SearchAndFilterBar(
                 modifier = Modifier.testTag("category_filter_row")
             ) {
                 item {
-                    val selected = selectedCategory == null
+                    val selected = selectedCategoryName == null
                     FilterChip(
                         selected = selected,
-                        onClick = { onCategorySelected(null) },
+                        onClick = { onCategoryNameSelected(null) },
                         label = {
                             Text(
                                 text = stringResource(R.string.filter_all),
@@ -152,16 +154,16 @@ fun SearchAndFilterBar(
                     )
                 }
 
-                items(AppCategory.entries) { category ->
-                    val selected = selectedCategory == category
+                items(categories, key = { it.id }) { category ->
+                    val selected = selectedCategoryName.equals(category.name, ignoreCase = true)
                     FilterChip(
                         selected = selected,
                         onClick = {
-                            onCategorySelected(if (selected) null else category)
+                            onCategoryNameSelected(if (selected) null else category.name)
                         },
                         leadingIcon = {
                             Icon(
-                                imageVector = categoryVectorIcon(category),
+                                imageVector = categoryVectorIconByName(category.name),
                                 contentDescription = null,
                                 tint = if (selected) ForestVoid else category.accentColor,
                                 modifier = Modifier.size(16.dp)
@@ -169,7 +171,7 @@ fun SearchAndFilterBar(
                         },
                         label = {
                             Text(
-                                text = category.displayName,
+                                text = category.name,
                                 style = MaterialTheme.typography.labelLarge
                             )
                         },
@@ -187,7 +189,7 @@ fun SearchAndFilterBar(
                         ),
                         modifier = Modifier
                             .height(40.dp)
-                            .testTag("filter_chip_${category.name.lowercase()}")
+                            .testTag("filter_chip_${category.id}")
                     )
                 }
             }

@@ -28,14 +28,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
-import com.example.data.AppCategory
+import com.example.data.ManagedCategory
 import com.example.data.MarketplaceApp
 import com.example.ui.components.EmptySearchResultsCard
 import com.example.ui.components.FooterSection
 import com.example.ui.components.Routes
 import com.example.ui.components.SearchAndFilterBar
 import com.example.ui.components.SectionHeaderRow
-import com.example.ui.components.categoryVectorIcon
+import com.example.ui.components.categoryVectorIconByName
 import com.example.ui.theme.ForestCardBorder
 import com.example.ui.theme.ForestDeep
 import com.example.ui.theme.ForestSurface
@@ -53,7 +53,7 @@ fun CatalogScreen(
     uiState: MarketplaceUiState,
     appsToShow: List<MarketplaceApp>,
     onSearchQueryChange: (String) -> Unit,
-    onCategorySelected: (AppCategory?) -> Unit,
+    onCategorySelected: (String?) -> Unit,
     onResetFilters: () -> Unit,
     onAppClick: (MarketplaceApp) -> Unit,
     onDownloadClick: (MarketplaceApp) -> Unit,
@@ -66,9 +66,9 @@ fun CatalogScreen(
         "All Android Apps"
     }
     val pageSubtitle = if (gamesOnly) {
-        "High-refresh action, racing, and strategy APK catalog (Demo)"
+        "High-refresh action, racing, and strategy APK catalog"
     } else {
-        "Browse every app across all 8 TIBRO TECH ZONE categories"
+        "Browse every app across all ${uiState.managedCategories.size} TIBRO TECH ZONE categories"
     }
 
     LazyColumn(
@@ -90,8 +90,9 @@ fun CatalogScreen(
             SearchAndFilterBar(
                 searchQuery = uiState.searchQuery,
                 onSearchQueryChange = onSearchQueryChange,
-                selectedCategory = uiState.selectedCategory,
-                onCategorySelected = onCategorySelected,
+                selectedCategoryName = uiState.selectedCategoryName,
+                onCategoryNameSelected = onCategorySelected,
+                categories = uiState.managedCategories,
                 showCategoryChips = !gamesOnly
             )
         }
@@ -119,8 +120,9 @@ fun CatalogScreen(
 
 @Composable
 fun CategoriesScreen(
-    getCategoryCount: (AppCategory) -> Int,
-    onCategoryClick: (AppCategory) -> Unit,
+    categories: List<ManagedCategory>,
+    getCategoryCount: (String) -> Int,
+    onCategoryClick: (String) -> Unit,
     onNavigate: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -135,7 +137,7 @@ fun CategoriesScreen(
         item {
             SectionHeaderRow(
                 title = stringResource(R.string.nav_categories),
-                subtitle = "Explore all 8 Android marketplace categories"
+                subtitle = "Explore all ${categories.size} Android marketplace categories"
             )
         }
 
@@ -143,7 +145,7 @@ fun CategoriesScreen(
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                 val columns = if (maxWidth >= 620.dp) 2 else 1
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    AppCategory.entries.chunked(columns).forEach { rowCats ->
+                    categories.chunked(columns).forEach { rowCats ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -151,9 +153,9 @@ fun CategoriesScreen(
                             rowCats.forEach { category ->
                                 CategoryDirectoryCard(
                                     category = category,
-                                    appCount = getCategoryCount(category),
+                                    appCount = getCategoryCount(category.name),
                                     onClick = {
-                                        onCategoryClick(category)
+                                        onCategoryClick(category.name)
                                         onNavigate(Routes.APPS)
                                     },
                                     modifier = Modifier.weight(1f)
@@ -177,7 +179,7 @@ fun CategoriesScreen(
 
 @Composable
 private fun CategoryDirectoryCard(
-    category: AppCategory,
+    category: ManagedCategory,
     appCount: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -188,7 +190,7 @@ private fun CategoryDirectoryCard(
         shape = RoundedCornerShape(20.dp),
         border = BorderStroke(1.dp, ForestCardBorder),
         tonalElevation = 4.dp,
-        modifier = modifier.testTag("category_directory_card_${category.name.lowercase()}")
+        modifier = modifier.testTag("category_directory_card_${category.id}")
     ) {
         Row(
             modifier = Modifier
@@ -204,8 +206,8 @@ private fun CategoryDirectoryCard(
                 modifier = Modifier.size(56.dp)
             ) {
                 Icon(
-                    imageVector = categoryVectorIcon(category),
-                    contentDescription = category.displayName,
+                    imageVector = categoryVectorIconByName(category.name),
+                    contentDescription = category.name,
                     tint = category.accentColor,
                     modifier = Modifier.padding(14.dp)
                 )
@@ -218,7 +220,7 @@ private fun CategoryDirectoryCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = category.displayName,
+                        text = category.name,
                         style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                         color = PureWhite
                     )

@@ -46,7 +46,25 @@ enum class AppCategory(
         displayName = "Education",
         tagline = "Coding sandboxes, languages, and study companions",
         accentColor = Color(0xFFFACC15)
-    )
+    );
+
+    companion object {
+        fun fromDisplayName(name: String): AppCategory? =
+            entries.firstOrNull { it.displayName.equals(name.trim(), ignoreCase = true) }
+    }
+}
+
+data class ManagedCategory(
+    val id: String,
+    val name: String,
+    val tagline: String,
+    val accentColor: Color,
+    val accentColorHex: String,
+    val sortOrder: Int = 0,
+    val createdByUid: String = ""
+) {
+    val enumMatch: AppCategory?
+        get() = AppCategory.fromDisplayName(name)
 }
 
 enum class MarketplaceSection(val title: String) {
@@ -72,7 +90,12 @@ enum class IconGlyph {
     ORBIT_RAID,
     NET_GUARD,
     TASK_MATRIX,
-    LINGUA_FLOW
+    LINGUA_FLOW;
+
+    companion object {
+        fun fromNameSafe(raw: String): IconGlyph =
+            entries.firstOrNull { it.name.equals(raw, ignoreCase = true) } ?: PULSE_CHAT
+    }
 }
 
 data class AppIconStyle(
@@ -96,6 +119,7 @@ data class MarketplaceApp(
     val developer: String,
     val packageName: String,
     val category: AppCategory,
+    val categoryName: String = category.displayName,
     val shortDescription: String,
     val fullDescription: String,
     val highlights: List<String>,
@@ -105,17 +129,15 @@ data class MarketplaceApp(
     val downloadCountLabel: String,
     val updatedDate: String,
     val minAndroidVersion: String,
-    /**
-     * Replace `null` with a verified direct `.apk` URL when connecting live hosting.
-     * While `null`, the UI clearly presents the entry as Demo Catalog data.
-     */
+    val logoUrl: String? = null,
     val apkDownloadUrl: String? = null,
     val isDemo: Boolean = true,
     val sections: Set<MarketplaceSection>,
     val iconStyle: AppIconStyle,
     val screenshots: List<ScreenshotPreview>,
     val installSteps: List<String> = DEFAULT_APK_INSTALL_STEPS,
-    val relatedAppIds: List<String> = emptyList()
+    val relatedAppIds: List<String> = emptyList(),
+    val createdByUid: String = ""
 )
 
 val DEFAULT_APK_INSTALL_STEPS = listOf(
@@ -124,3 +146,22 @@ val DEFAULT_APK_INSTALL_STEPS = listOf(
     "Locate the downloaded .apk file in your Downloads folder or notification shade and tap it.",
     "Review the requested permissions, tap Install, and launch the app once setup completes."
 )
+
+fun defaultManagedCategories(): List<ManagedCategory> =
+    AppCategory.entries.mapIndexed { index, cat ->
+        ManagedCategory(
+            id = cat.name.lowercase(),
+            name = cat.displayName,
+            tagline = cat.tagline,
+            accentColor = cat.accentColor,
+            accentColorHex = colorToHexString(cat.accentColor),
+            sortOrder = index
+        )
+    }
+
+fun colorToHexString(color: Color): String {
+    val r = (color.red * 255).toInt().coerceIn(0, 255)
+    val g = (color.green * 255).toInt().coerceIn(0, 255)
+    val b = (color.blue * 255).toInt().coerceIn(0, 255)
+    return String.format("#%02X%02X%02X", r, g, b)
+}
