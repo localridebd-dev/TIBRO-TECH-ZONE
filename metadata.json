@@ -1,0 +1,6 @@
+{
+  "name": "Tibro Tech Zone",
+  "description": "TIBRO TECH ZONE Android app download marketplace featuring curated apps, games, category filtering, search, and detailed APK installation guides.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
